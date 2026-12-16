@@ -40,7 +40,11 @@
     }
   },
   "navigation": {
-    "tabs": [
+    "languages": [
+      {
+        "language": "en",
+        "default": true,
+        "tabs": [
       {
         "tab": "Documentation",
         "groups": [
@@ -567,6 +571,26 @@
               "community/discord",
               "community/github",
               "community/faq"
+            ]
+          }
+        ]
+      }
+        ]
+      },
+      {
+        "language": "es",
+        "tabs": [
+          {
+            "tab": "Documentación",
+            "groups": [
+              {
+                "group": "Primeros pasos",
+                "pages": [
+                  "es/introduction",
+                  "es/quickstart",
+                  "es/installation"
+                ]
+              }
             ]
           }
         ]
