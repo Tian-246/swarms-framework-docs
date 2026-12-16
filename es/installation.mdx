@@ -1,0 +1,388 @@
+---
+title: Instalación
+description: Instala Swarms con pip, uv, poetry o desde el código fuente
+---
+
+## Opciones de instalación
+
+Swarms se puede instalar de varias maneras según tus preferencias y tu entorno de desarrollo. Elige el método que mejor se adapte a tu flujo de trabajo.
+
+<CardGroup cols={2}>
+  <Card title="pip" icon="python">
+    Instalación estándar de paquetes de Python
+  </Card>
+  <Card title="uv" icon="bolt">
+    Instalador rápido basado en Rust (recomendado)
+  </Card>
+  <Card title="poetry" icon="book">
+    Gestión moderna de dependencias
+  </Card>
+  <Card title="Desde el código fuente" icon="code">
+    Desarrollo y contribución
+  </Card>
+</CardGroup>
+
+## Requisitos previos
+
+Antes de instalar Swarms, asegúrate de tener:
+
+- **Python 3.10 o superior** instalado en tu sistema
+- Gestor de paquetes **pip** (normalmente viene con Python)
+- Una conexión activa a internet
+
+<Note>
+  Puedes comprobar tu versión de Python ejecutando `python --version` o `python3 --version` en tu terminal.
+</Note>
+
+## Métodos de instalación
+
+<CodeGroup>
+
+```bash pip
+# Install the latest version of Swarms
+pip3 install -U swarms
+```
+
+```bash uv (Recommended)
+# Install uv if you haven't already
+pip install uv
+
+# Install Swarms using uv
+uv pip install swarms
+```
+
+```bash poetry
+# Add Swarms to your poetry project
+poetry add swarms
+```
+
+```bash From Source
+# Clone the repository
+git clone https://github.com/kyegomez/swarms.git
+
+# Navigate to the directory
+cd swarms
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+</CodeGroup>
+
+## Aceleraciones opcionales: `swarms[fast]`
+
+El extra `fast` instala [RouteHub](/routehub/overview) y rustworkx:
+
+```bash
+pip install -U "swarms[fast]"
+```
+
+- Con RouteHub instalado, cada llamada al modelo pasa por RouteHub en lugar de LiteLLM, sin cambios en el código. Define `SWARMS_LLM_BACKEND=litellm` para forzar LiteLLM (consulta [Configuración del entorno](/environment-setup)).
+- rustworkx habilita `GraphWorkflow(backend="rustworkx")`. El backend de grafos predeterminado sigue siendo networkx.
+
+<Note>
+  En RouteHub, los servidores locales compatibles con OpenAI necesitan `/v1` en `llm_base_url`, por ejemplo `http://localhost:11434/v1` para Ollama.
+</Note>
+
+## Docker
+
+Una imagen oficial, [`swarmscorp/swarms`](https://hub.docker.com/r/swarmscorp/swarms), ejecuta Swarms en Python 3.13 (Alpine) como usuario sin privilegios de root, con un `/app` escribible:
+
+```bash
+docker pull swarmscorp/swarms:latest
+docker run --rm -e OPENAI_API_KEY -v "$PWD:/app" swarmscorp/swarms python agent.py
+```
+
+Para crearla tú mismo desde el `Dockerfile` del repositorio, pasa `--build-arg PYTHON_VERSION=3.14` para otra versión de Python.
+
+## ¿Por qué usar uv? (recomendado)
+
+[uv](https://github.com/astral-sh/uv) es un instalador y resolvedor rápido de paquetes de Python, escrito en Rust. Ofrece mejoras significativas de rendimiento frente a pip tradicional:
+
+<CardGroup cols={3}>
+  <Card title="10 a 100 veces más rápido" icon="gauge-high">
+    Tiempos de instalación mucho más rápidos que con pip
+  </Card>
+  <Card title="Mejor resolución de dependencias" icon="puzzle-piece">
+    Resolución de dependencias y detección de conflictos más confiables
+  </Card>
+  <Card title="Reemplazo directo" icon="rotate">
+    Funciona como reemplazo directo de los comandos de pip
+  </Card>
+</CardGroup>
+
+## Verifica la instalación
+
+Después de instalar, verifica que Swarms esté correctamente instalado:
+
+```python
+import swarms
+
+print(f"Swarms version: {swarms.__version__}")
+```
+
+También puedes ejecutarlo en una sola línea:
+
+```bash
+python -c "import swarms; print(swarms.__version__)"
+```
+
+<Note>
+  `swarms.__version__` se lee desde los metadatos del paquete instalado, por lo que siempre coincide con la versión que pip instaló. En una copia del código fuente que nunca se instaló, devuelve `"unknown"` en lugar de generar un error.
+</Note>
+
+## Instalación de versiones específicas
+
+Si necesitas una versión específica de Swarms:
+
+<CodeGroup>
+
+```bash pip
+# Install a specific version
+pip3 install swarms==15.0.3
+
+# Install the latest pre-release
+pip3 install --pre swarms
+```
+
+```bash uv
+# Install a specific version
+uv pip install swarms==15.0.3
+```
+
+```bash poetry
+# Add a specific version
+poetry add swarms@15.0.3
+```
+
+</CodeGroup>
+
+## Instalación para desarrollo
+
+Si planeas contribuir a Swarms o necesitas las funciones de desarrollo más recientes:
+
+<Steps>
+  <Step title="Clona el repositorio">
+    ```bash
+    git clone https://github.com/kyegomez/swarms.git
+    cd swarms
+    ```
+  </Step>
+
+  <Step title="Instala en modo editable">
+    ```bash
+    # Using pip
+    pip install -e .
+
+    # Or using uv
+    uv pip install -e .
+    ```
+  </Step>
+
+  <Step title="Instala las dependencias de desarrollo">
+    ```bash
+    pip install -r requirements.txt
+    ```
+  </Step>
+
+  <Step title="Verifica la instalación">
+    ```bash
+    python -c "import swarms; print(swarms.__version__)"
+    ```
+  </Step>
+</Steps>
+
+<Info>
+  Instalar en modo editable (opción `-e`) te permite modificar el código fuente y ver los cambios de inmediato sin reinstalar.
+</Info>
+
+## Dependencias de desarrollo
+
+El paquete `swarms` en PyPI no tiene extras de pip (no hay `swarms[all]`, `[tools]`, `[ui]` ni `[dev]`). Si trabajas desde una copia de desarrollo y necesitas las herramientas adicionales que se usan para probar y analizar el proyecto, instálalas desde `requirements.txt`:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Entornos virtuales (recomendado)
+
+Se recomienda instalar Swarms en un entorno virtual para evitar conflictos con otros paquetes:
+
+<Tabs>
+  <Tab title="venv">
+    ```bash
+    # Create a virtual environment
+    python -m venv swarms-env
+
+    # Activate the environment
+    # On Linux/Mac:
+    source swarms-env/bin/activate
+    # On Windows:
+    swarms-env\Scripts\activate
+
+    # Install Swarms
+    pip install swarms
+    ```
+  </Tab>
+
+  <Tab title="conda">
+    ```bash
+    # Create a conda environment
+    conda create -n swarms-env python=3.10
+
+    # Activate the environment
+    conda activate swarms-env
+
+    # Install Swarms
+    pip install swarms
+    ```
+  </Tab>
+
+  <Tab title="poetry">
+    ```bash
+    # Initialize a new project
+    poetry init
+
+    # Add Swarms
+    poetry add swarms
+
+    # Activate the virtual environment
+    poetry shell
+    ```
+  </Tab>
+</Tabs>
+
+## Notas específicas por plataforma
+
+<AccordionGroup>
+  <Accordion title="macOS">
+    En macOS, es posible que necesites instalar las herramientas de línea de comandos:
+
+    ```bash
+    xcode-select --install
+    ```
+
+    Si usas Apple Silicon (M1/M2), asegúrate de usar una versión compatible de Python.
+  </Accordion>
+
+  <Accordion title="Windows">
+    En Windows, es posible que necesites instalar Microsoft C++ Build Tools:
+
+    1. Descárgalo desde [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+    2. Instala la carga de trabajo "Desktop development with C++"
+
+    Además, usa `python` en lugar de `python3` en los comandos.
+  </Accordion>
+
+  <Accordion title="Linux">
+    En Linux, es posible que necesites instalar dependencias adicionales del sistema:
+
+    ```bash
+    # Ubuntu/Debian
+    sudo apt-get update
+    sudo apt-get install python3-dev build-essential
+
+    # Fedora/RHEL
+    sudo dnf install python3-devel gcc
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Actualizar Swarms
+
+Para actualizar a la versión más reciente:
+
+<CodeGroup>
+
+```bash pip
+pip3 install -U swarms
+```
+
+```bash uv
+uv pip install --upgrade swarms
+```
+
+```bash poetry
+poetry update swarms
+```
+
+</CodeGroup>
+
+## Desinstalar Swarms
+
+Si necesitas desinstalar Swarms:
+
+<CodeGroup>
+
+```bash pip
+pip3 uninstall swarms
+```
+
+```bash uv
+uv pip uninstall swarms
+```
+
+```bash poetry
+poetry remove swarms
+```
+
+</CodeGroup>
+
+## Solución de problemas
+
+<AccordionGroup>
+  <Accordion title="Errores de permiso denegado">
+    Si encuentras errores de permisos, prueba:
+
+    ```bash
+    # Add --user flag (not recommended with virtual environments)
+    pip3 install --user swarms
+
+    # Or use sudo (not recommended)
+    sudo pip3 install swarms
+    ```
+
+    **Mejor solución:** usa un entorno virtual para evitar problemas de permisos.
+  </Accordion>
+
+  <Accordion title="Errores de certificado SSL">
+    Si encuentras errores de SSL:
+
+    ```bash
+    pip3 install --trusted-host pypi.org --trusted-host files.pythonhosted.org swarms
+    ```
+  </Accordion>
+
+  <Accordion title="Conflictos de paquetes">
+    Si tienes conflictos de dependencias:
+
+    1. Crea un entorno virtual nuevo
+    2. Instala Swarms primero, antes que otros paquetes
+    3. Usa `uv` para una mejor resolución de dependencias
+  </Accordion>
+
+  <Accordion title="ImportError después de la instalación">
+    Si puedes instalar pero no importar:
+
+    1. Comprueba que usas el intérprete de Python correcto
+    2. Verifica que el entorno virtual esté activado
+    3. Prueba reinstalar: `pip uninstall swarms && pip install swarms`
+  </Accordion>
+</AccordionGroup>
+
+## Siguientes pasos
+
+Ahora que instalaste Swarms, continúa con:
+
+<CardGroup cols={2}>
+  <Card title="Configuración del entorno" icon="gear" href="/environment-setup">
+    Configura tus claves de API y tu espacio de trabajo
+  </Card>
+  <Card title="Guía de inicio rápido" icon="rocket" href="/es/quickstart">
+    Crea tu primer agente en minutos
+  </Card>
+</CardGroup>
+
+<Info>
+  ¿Necesitas ayuda con la instalación? Únete a nuestra [comunidad de Discord](https://discord.gg/EamjgSaEQf) para obtener soporte.
+</Info>

@@ -1,0 +1,283 @@
+---
+title: Guía de inicio rápido
+description: Crea tu primer agente y enjambre en minutos
+---
+
+## Empieza en minutos
+
+Esta guía te acompañará en la creación de tu primer agente autónomo y tu primer enjambre multiagente con Swarms. Al final de este tutorial, tendrás un agente funcional y entenderás cómo orquestar varios agentes para que trabajen juntos.
+
+<Note>
+  Antes de empezar, asegúrate de haber [instalado Swarms](/es/installation) y [configurado tu entorno](/environment-setup).
+</Note>
+
+## Tu primer agente
+
+Un **Agent** es el componente fundamental de un enjambre: una entidad autónoma impulsada por un LLM + herramientas + memoria.
+
+<Steps>
+  <Step title="Importa la clase Agent">
+    Empieza importando la clase `Agent` desde el paquete swarms:
+
+    ```python
+    from swarms import Agent
+    ```
+  </Step>
+
+  <Step title="Inicializa tu agente">
+    Crea un agente nuevo con una configuración básica:
+
+    ```python
+    # Initialize a new agent
+    agent = Agent(
+        model_name="gpt-5.4",  # Specify the LLM
+        max_loops="auto",          # Set the number of interactions
+        interactive=True,          # Enable interactive mode for real-time feedback
+    )
+    ```
+
+    **Parámetros clave:**
+    - `model_name`: el modelo de lenguaje que se usará (por ejemplo, "gpt-5.4", "claude-sonnet-4-6")
+    - `max_loops`: número de iteraciones de razonamiento, o `"auto"` para que el agente planifique, actúe y decida cuándo terminó (consulta [Modo autónomo](/agents/autonomous-mode))
+    - `interactive`: te pide una respuesta de seguimiento después de cada respuesta
+  </Step>
+
+  <Step title="Ejecuta tu agente">
+    Ejecuta una tarea con tu agente:
+
+    ```python
+    # Run the agent with a task
+    response = agent.run(
+        "What are the key benefits of using a multi-agent system?"
+    )
+    print(response)
+    ```
+  </Step>
+</Steps>
+
+<Accordion title="Ejemplo de código completo">
+  ```python
+  from swarms import Agent
+
+  # Initialize a new agent
+  agent = Agent(
+      model_name="gpt-5.4",  # Specify the LLM
+      max_loops="auto",          # Set the number of interactions
+      interactive=True,          # Enable interactive mode for real-time feedback
+  )
+
+  # Run the agent with a task
+  response = agent.run(
+      "What are the key benefits of using a multi-agent system?"
+  )
+  print(response)
+  ```
+</Accordion>
+
+## Tu primer enjambre: colaboración multiagente
+
+Un **Swarm** está formado por varios agentes que trabajan juntos. Creemos un flujo de trabajo con dos agentes para investigar y escribir una publicación de blog.
+
+<Steps>
+  <Step title="Importa las clases necesarias">
+    Importa `Agent` y `SequentialWorkflow`:
+
+    ```python
+    from swarms import Agent, SequentialWorkflow
+    ```
+  </Step>
+
+  <Step title="Crea agentes especializados">
+    Define dos agentes con roles específicos:
+
+    ```python
+    # Agent 1: The Researcher
+    researcher = Agent(
+        agent_name="Researcher",
+        system_prompt="Your job is to research the provided topic and provide a detailed summary.",
+        model_name="gpt-5.4",
+    )
+
+    # Agent 2: The Writer
+    writer = Agent(
+        agent_name="Writer",
+        system_prompt="Your job is to take the research summary and write a beautiful, engaging blog post about it.",
+        model_name="gpt-5.4",
+    )
+    ```
+
+    <Note>
+      El `system_prompt` define el rol y las responsabilidades de cada agente. Sé específico sobre lo que quieres que haga cada agente.
+    </Note>
+  </Step>
+
+  <Step title="Crea un flujo de trabajo secuencial">
+    Conecta los agentes en un pipeline donde la salida del investigador alimenta la entrada del escritor:
+
+    ```python
+    # Create a sequential workflow where the researcher's output feeds into the writer's input
+    workflow = SequentialWorkflow(agents=[researcher, writer])
+    ```
+  </Step>
+
+  <Step title="Ejecuta el flujo de trabajo">
+    Ejecuta el flujo de trabajo con una tarea:
+
+    ```python
+    # Run the workflow on a task
+    final_post = workflow.run(
+        "The history and future of artificial intelligence"
+    )
+    print(final_post)
+    ```
+
+    El flujo de trabajo:
+    1. Envía la tarea al agente Researcher
+    2. El Researcher analiza el tema y ofrece un resumen
+    3. El Writer recibe la investigación y crea una publicación de blog
+    4. Se devuelve la publicación final del blog
+  </Step>
+</Steps>
+
+<Accordion title="Ejemplo completo de enjambre">
+  ```python
+  from swarms import Agent, SequentialWorkflow
+
+  # Agent 1: The Researcher
+  researcher = Agent(
+      agent_name="Researcher",
+      system_prompt="Your job is to research the provided topic and provide a detailed summary.",
+      model_name="gpt-5.4",
+  )
+
+  # Agent 2: The Writer
+  writer = Agent(
+      agent_name="Writer",
+      system_prompt="Your job is to take the research summary and write a beautiful, engaging blog post about it.",
+      model_name="gpt-5.4",
+  )
+
+  # Create a sequential workflow where the researcher's output feeds into the writer's input
+  workflow = SequentialWorkflow(agents=[researcher, writer])
+
+  # Run the workflow on a task
+  final_post = workflow.run(
+      "The history and future of artificial intelligence"
+  )
+  print(final_post)
+  ```
+</Accordion>
+
+## Cómo funciona el flujo de trabajo
+
+`SequentialWorkflow` ejecuta los agentes en orden, creando un pipeline donde cada agente se apoya en el trabajo del anterior. Esto es ideal para:
+
+- Flujos de **investigación → análisis → redacción**
+- Pipelines de **recopilación de datos → procesamiento → informes**
+- Procesos de **planificación → ejecución → revisión**
+- Cualquier tarea con dependencias secuenciales claras
+
+<Info>
+  ¿Quieres ejecutar agentes en paralelo? Consulta [ConcurrentWorkflow](/architectures/concurrent-workflow) para la ejecución simultánea.
+</Info>
+
+## Qué puedes hacer después
+
+<CardGroup cols={2}>
+  <Card title="Agrega herramientas a tu agente" icon="wrench" href="/examples/agent-with-tools">
+    Amplía las capacidades de tu agente con herramientas y APIs externas
+  </Card>
+
+  <Card title="Explora arquitecturas multiagente" icon="diagram-project" href="/architectures/overview">
+    Conoce HierarchicalSwarm, ConcurrentWorkflow, MixtureOfAgents y más
+  </Card>
+
+  <Card title="Usa distintos proveedores de modelos" icon="microchip" href="/integrations/model-providers">
+    Conéctate a OpenAI, Anthropic, Groq, Cohere y otros proveedores de LLM
+  </Card>
+
+  <Card title="Crea aplicaciones de producción" icon="rocket" href="/deployment/production-best-practices">
+    Gestiona errores, controla costos y escala agentes en producción
+  </Card>
+</CardGroup>
+
+## Casos de uso comunes
+
+### Ejemplos con un solo agente
+
+```python
+# Customer Support Agent
+customer_support = Agent(
+    agent_name="Customer-Support",
+    system_prompt="You are a helpful customer support agent. Respond professionally and empathetically to customer inquiries.",
+    model_name="gpt-5.4",
+    max_loops=1,
+)
+
+response = customer_support.run(
+    "I haven't received my order yet. What should I do?"
+)
+```
+
+### Ejemplos multiagente
+
+```python
+# Financial Analysis Swarm
+from swarms import Agent, ConcurrentWorkflow
+
+market_analyst = Agent(
+    agent_name="Market-Analyst",
+    system_prompt="Analyze market trends and provide insights.",
+    model_name="gpt-5.4",
+)
+
+financial_analyst = Agent(
+    agent_name="Financial-Analyst",
+    system_prompt="Provide financial analysis and recommendations.",
+    model_name="gpt-5.4",
+)
+
+risk_analyst = Agent(
+    agent_name="Risk-Analyst",
+    system_prompt="Assess risks and provide risk management strategies.",
+    model_name="gpt-5.4",
+)
+
+# Run all analysts concurrently
+concurrent_workflow = ConcurrentWorkflow(
+    agents=[market_analyst, financial_analyst, risk_analyst]
+)
+
+results = concurrent_workflow.run(
+    "Analyze the potential impact of AI technology on the healthcare industry"
+)
+```
+
+## Solución de problemas
+
+<AccordionGroup>
+  <Accordion title="El agente no responde">
+    Asegúrate de que tus claves de API estén correctamente configuradas en tu archivo `.env`. Consulta la [guía de configuración del entorno](/environment-setup) para más detalles.
+  </Accordion>
+
+  <Accordion title="Error de modelo no encontrado">
+    Verifica que uses un nombre de modelo válido. Consulta la [documentación de proveedores de modelos](/integrations/model-providers) para ver los modelos compatibles.
+  </Accordion>
+
+  <Accordion title="Errores de límite de velocidad">
+    Usa `max_loops=1` para reducir las llamadas a la API. Cada agente ya reintenta una llamada fallida al LLM `retry_attempts` veces (predeterminado `3`); después de eso, `run()` prueba cualquier `fallback_models` que hayas configurado y luego genera `AgentLLMError`. Captúralo para agregar tu propio retroceso.
+  </Accordion>
+</AccordionGroup>
+
+## Siguientes pasos
+
+Ahora que creaste tu primer agente y enjambre, estás listo para:
+
+1. **Personalizar tus agentes** con prompts de sistema y configuraciones específicas
+2. **Agregar herramientas** para ampliar las capacidades de los agentes
+3. **Explorar distintos flujos de trabajo** como HierarchicalSwarm y MixtureOfAgents
+4. **Crear aplicaciones de producción** con funciones avanzadas
+
+<Info>
+  Únete a nuestra [comunidad de Discord](https://discord.gg/EamjgSaEQf) para obtener ayuda, compartir tus proyectos y conectar con otros desarrolladores de Swarms.
+</Info>
